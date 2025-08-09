@@ -1,0 +1,33 @@
+-- Script xóa hoàn toàn hệ thống animation
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local function RemoveAnimations(character)
+    -- Xóa script "Animate" mặc định của Roblox
+    local animate = character:FindFirstChild("Animate")
+    if animate then
+        animate:Destroy()
+    end
+    
+    -- Xóa luôn các animation hiện có trong Humanoid
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        for _, track in ipairs(humanoid:GetPlayingAnimationTracks()) do
+            track:Stop()
+        end
+        humanoid.AnimationPlayed:Connect(function(track)
+            track:Stop()
+        end)
+    end
+end
+
+-- Áp dụng cho nhân vật hiện tại
+if LocalPlayer.Character then
+    RemoveAnimations(LocalPlayer.Character)
+end
+
+-- Khi respawn -> áp dụng lại
+LocalPlayer.CharacterAdded:Connect(function(char)
+    char:WaitForChild("Humanoid")
+    RemoveAnimations(char)
+end)
